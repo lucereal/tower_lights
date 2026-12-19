@@ -25,6 +25,10 @@ bool controls_is_off() {
   return digitalRead(BUTTON_PIN) == LOW;
 }
 
+long controls_encoder_raw() {
+  return encoder.getCount();
+}
+
 int controls_get_brightness() {
   long val = encoder.getCount();
   if (val != lastEncoderVal) {
@@ -48,9 +52,13 @@ bool controls_encoder_clicked() {
 }
 
 uint8_t controls_get_hue() {
+  static uint8_t lastHue = 255;  // 255 = uninitialized; forces a real read on first call
   long sum = 0;
   for (int i = 0; i < 10; i++) sum += analogRead(POT_PIN);
-  return map(sum / 10, 0, 4095, 0, 255);
+  uint8_t h = map(sum / 10, 0, 4095, 0, 255);
+  if (abs((int)h - (int)lastHue) < 3) return lastHue;
+  lastHue = h;
+  return h;
 }
 
 void controls_save_effect(int effect) {

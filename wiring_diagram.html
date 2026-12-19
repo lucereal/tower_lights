@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LED Tower Controller — Wiring Diagram</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --svg-bg: #ffffff;
+      --box-fill: #f8fafc;
+      --box-stroke: #334155;
+      --pin-bg: #e2e8f0;
+      --warn-bg: #fef2f2;
+      --warn-border: #fca5a5;
+      --warn-text: #991b1b;
+      --caution-bg: #fffbeb;
+      --caution-border: #fcd34d;
+      --caution-text: #92400e;
+      --info-bg: #eff6ff;
+      --info-border: #93c5fd;
+      --info-text: #1e40af;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --svg-bg: #111827;
+      --box-fill: #1e293b;
+      --box-stroke: #94a3b8;
+      --pin-bg: #334155;
+      --warn-bg: #450a0a;
+      --warn-border: #991b1b;
+      --warn-text: #fecaca;
+      --caution-bg: #451a03;
+      --caution-border: #b45309;
+      --caution-text: #fde68a;
+      --info-bg: #172554;
+      --info-border: #1d4ed8;
+      --info-text: #bfdbfe;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    button {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    button + button {
+      border-left: 1px solid var(--border);
+    }
+    button:hover {
+      background: var(--border);
+    }
+    button.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-single {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-alt);
+    }
+
+    main {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+    }
+
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: auto;
+      padding: 12px;
+    }
+
+    .svg-wrap {
+      transform-origin: top left;
+      transition: transform 0.15s ease;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 1100px;
+      background: var(--svg-bg);
+      border-radius: 6px;
+    }
+
+    svg text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      fill: var(--text);
+      user-select: none;
+    }
+    svg .title-txt {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 700;
+    }
+    svg .muted-txt {
+      fill: var(--text-muted);
+    }
+    svg .comp-box {
+      fill: var(--box-fill);
+      stroke: var(--box-stroke);
+      stroke-width: 2;
+      rx: 8;
+    }
+    svg .pin-pill {
+      fill: var(--pin-bg);
+      rx: 3;
+    }
+
+    /* Interactive net highlighting */
+    [data-net] {
+      transition: opacity 0.18s ease;
+      cursor: pointer;
+    }
+    .dimmed {
+      opacity: 0.14;
+    }
+
+    .callouts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .callout {
+      border-radius: 8px;
+      padding: 12px 14px;
+      border: 1px solid;
+      font-size: 0.86rem;
+    }
+    .callout h3 {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
+    }
+    .callout p {
+      margin: 0;
+    }
+    .callout.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .callout.caution {
+      background: var(--caution-bg);
+      border-color: var(--caution-border);
+      color: var(--caution-text);
+    }
+    .callout.info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .table-card {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-card h2 {
+      margin: 0;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+    }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.84em;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    @media print {
+      header { position: static; box-shadow: none; }
+      .toolbar { display: none; }
+      main { padding: 8px 0; }
+      .diagram-card, .table-card { box-shadow: none; break-inside: avoid; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>LED Tower Controller — Wiring Diagram</h1>
+      <p>ESP32 DevKit-38 • Dual 13× SK6812 12V RGB + MOSFET Analog White • Waveshare 2" ST7789V LCD</p>
+    </div>
+    <div class="toolbar">
+      <div class="btn-group" id="filter-group" title="Filter by subsystem (or click any wire in the diagram)">
+        <button class="active" data-filter="all">All</button>
+        <button data-filter="power">Power</button>
+        <button data-filter="lcd">LCD (SPI)</button>
+        <button data-filter="controls">Controls</button>
+        <button data-filter="tower1">Tower 1</button>
+        <button data-filter="tower2">Tower 2</button>
+      </div>
+      <div class="btn-group">
+        <button id="zoom-out" title="Zoom out">−</button>
+        <button id="zoom-reset" title="Reset zoom">100%</button>
+        <button id="zoom-in" title="Zoom in">+</button>
+      </div>
+      <button class="btn-single" id="theme-toggle">Dark Mode</button>
+      <button class="btn-single" onclick="window.print()">Print</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="diagram-card">
+      <div class="svg-wrap" id="svg-wrap">
+        <svg id="schematic" viewBox="0 0 1560 960" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-usb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+          </defs>
+
+          <!-- Top Legend Bar -->
+          <rect x="20" y="14" width="1520" height="44" rx="8" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1" />
+          <text x="36" y="41" class="title-txt" font-size="14">NET LEGEND:</text>
+
+          <line x1="145" y1="36" x2="175" y2="36" stroke="#d93025" stroke-width="4" />
+          <text x="182" y="40" font-size="12" font-weight="700">12V+</text>
+
+          <line x1="245" y1="36" x2="275" y2="36" stroke="#e67e22" stroke-width="3.5" />
+          <text x="282" y="40" font-size="12" font-weight="700">5V</text>
+
+          <line x1="330" y1="36" x2="360" y2="36" stroke="#ca8a04" stroke-width="3" />
+          <text x="367" y="40" font-size="12" font-weight="700">3.3V</text>
+
+          <line x1="425" y1="36" x2="455" y2="36" stroke="#334155" stroke-width="3.5" />
+          <text x="462" y="40" font-size="12" font-weight="700">GND (Common)</text>
+
+          <line x1="585" y1="36" x2="615" y2="36" stroke="#2563eb" stroke-width="2.5" />
+          <text x="622" y="40" font-size="12" font-weight="700">LCD SPI</text>
+
+          <line x1="705" y1="36" x2="735" y2="36" stroke="#0d9488" stroke-width="2.5" />
+          <text x="742" y="40" font-size="12" font-weight="700">Controls</text>
+
+          <line x1="835" y1="36" x2="865" y2="36" stroke="#7c3aed" stroke-width="3" />
+          <text x="872" y="40" font-size="12" font-weight="700">SK6812 Data</text>
+
+          <line x1="985" y1="36" x2="1015" y2="36" stroke="#db2777" stroke-width="3" />
+          <text x="1022" y="40" font-size="12" font-weight="700">White PWM / WHITE−</text>
+
+          <line x1="1185" y1="36" x2="1215" y2="36" stroke="#64748b" stroke-width="2.2" stroke-dasharray="5,4" />
+          <text x="1222" y="40" font-size="12" font-weight="700">USB Cable</text>
+
+          <text x="1340" y="40" font-size="11" class="muted-txt">Click any wire/net to highlight</text>
+
+          <!-- ==================== WIRES: POWER ==================== -->
+          <g data-net="power">
+            <!-- 12V+ Main Bus along y=92 -->
+            <path d="M 280 115 L 330 115 L 330 92 L 1300 92" fill="none" stroke="#d93025" stroke-width="3.5" stroke-linejoin="round" />
+            <!-- Branch to Buck IN+ -->
+            <path d="M 330 115 L 330 250 L 280 250" fill="none" stroke="#d93025" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="330" cy="115" r="4.5" fill="#d93025" />
+            <!-- Branch to MOSFET 1 12V -->
+            <path d="M 1035 92 L 1035 170" fill="none" stroke="#d93025" stroke-width="3.5" />
+            <circle cx="1035" cy="92" r="4.5" fill="#d93025" />
+            <!-- Branch to GX12-1 Pin 1 (12V) -->
+            <path d="M 1300 92 L 1300 145" fill="none" stroke="#d93025" stroke-width="3.5" />
+            <circle cx="1300" cy="92" r="4.5" fill="#d93025" />
+            <!-- Branch down to MOSFET 2 & GX12-2 12V -->
+            <path d="M 1220 92 L 1220 355 L 1190 355" fill="none" stroke="#d93025" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="1220" cy="92" r="4.5" fill="#d93025" />
+            <path d="M 1220 355 L 1220 345 L 1240 345" fill="none" stroke="#d93025" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="1220" cy="355" r="4.5" fill="#d93025" />
+            <text x="740" y="84" font-size="12" font-weight="700" fill="#d93025">12V+ MAIN BUS (from 5.5×2.1mm Barrel Jack)</text>
+
+            <!-- 5V Buck OUT+ to ESP32 VIN -->
+            <path d="M 280 315 L 440 315 L 440 195 L 560 195" fill="none" stroke="#e67e22" stroke-width="3" stroke-linejoin="round" />
+            <text x="355" y="307" font-size="11" font-weight="700" fill="#e67e22">5V (~0.3A) → VIN</text>
+
+            <!-- 3.3V Bus along y=495 -->
+            <path d="M 560 495 L 365 495" fill="none" stroke="#ca8a04" stroke-width="2.5" />
+            <!-- 3.3V to LCD VCC & BL -->
+            <path d="M 365 495 L 365 585 L 340 585" fill="none" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M 365 555 L 340 555" fill="none" stroke="#ca8a04" stroke-width="2.5" />
+            <circle cx="365" cy="555" r="4" fill="#ca8a04" />
+            <!-- 3.3V down to Controls (Pot Leg 1 & Button Pin 1) -->
+            <path d="M 520 495 L 520 695 L 1055 695" fill="none" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="520" cy="495" r="4" fill="#ca8a04" />
+            <path d="M 785 695 L 785 725" fill="none" stroke="#ca8a04" stroke-width="2.5" />
+            <circle cx="785" cy="695" r="4" fill="#ca8a04" />
+            <path d="M 1055 695 L 1055 725" fill="none" stroke="#ca8a04" stroke-width="2.5" />
+            <text x="415" y="487" font-size="11" font-weight="700" fill="#ca8a04">3.3V RAIL</text>
+
+            <!-- Common GND Bus along y=918 -->
+            <path d="M 280 150 L 310 150 L 310 918 L 1300 918" fill="none" stroke="#334155" stroke-width="3.5" stroke-linejoin="round" />
+            <!-- Buck IN- & OUT- to GND -->
+            <path d="M 280 280 L 310 280" fill="none" stroke="#334155" stroke-width="3.5" />
+            <circle cx="310" cy="280" r="4.5" fill="#334155" />
+            <path d="M 280 345 L 415 345 L 415 225 L 560 225" fill="none" stroke="#334155" stroke-width="3.5" stroke-linejoin="round" />
+            <path d="M 415 345 L 415 918" fill="none" stroke="#334155" stroke-width="3.5" />
+            <circle cx="415" cy="345" r="4.5" fill="#334155" />
+            <circle cx="415" cy="918" r="4.5" fill="#334155" />
+            <!-- LCD GND -->
+            <path d="M 340 615 L 385 615 L 385 918" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" />
+            <circle cx="385" cy="918" r="4.5" fill="#334155" />
+            <!-- Encoder GND -->
+            <path d="M 675 875 L 675 918" fill="none" stroke="#334155" stroke-width="3" />
+            <circle cx="675" cy="918" r="4.5" fill="#334155" />
+            <!-- Pot GND -->
+            <path d="M 945 875 L 945 918" fill="none" stroke="#334155" stroke-width="3" />
+            <circle cx="945" cy="918" r="4.5" fill="#334155" />
+            <!-- Button 10k pull-down GND -->
+            <path d="M 1215 875 L 1215 918" fill="none" stroke="#334155" stroke-width="3" />
+            <circle cx="1215" cy="918" r="4.5" fill="#334155" />
+            <!-- MOSFET 1 & 2 GND + GX12-1 & 2 GND -->
+            <path d="M 1110 305 L 1110 330 L 1210 330 L 1210 918" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" />
+            <path d="M 1110 490 L 1110 515 L 1210 515" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" />
+            <circle cx="1210" cy="515" r="4.5" fill="#334155" />
+            <circle cx="1210" cy="918" r="4.5" fill="#334155" />
+            <path d="M 1300 310 L 1300 322 L 1395 322 L 1395 918 L 1300 918" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" />
+            <path d="M 1300 495 L 1300 515 L 1395 515" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" />
+            <circle cx="1395" cy="515" r="4.5" fill="#334155" />
+            <text x="690" y="940" font-size="12" font-weight="700" fill="#334155">COMMON GND BUS (Verify continuity before powering up!)</text>
+
+            <!-- USB-C Panel Socket to ESP32 USB -->
+            <path d="M 280 435 L 552 435" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-usb)" />
+            <text x="355" y="427" font-size="11" font-weight="700" fill="#64748b">Cut USB Cable (Prog / Serial)</text>
+          </g>
+
+          <!-- ==================== WIRES: LCD (SPI) ==================== -->
+          <g data-net="lcd">
+            <!-- DIN (MOSI) -> GPIO 23 -->
+            <path d="M 340 645 L 460 645 L 460 545 L 560 545" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- CLK (SCLK) -> GPIO 18 -->
+            <path d="M 340 675 L 475 675 L 475 570 L 560 570" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- CS -> GPIO 15 -->
+            <path d="M 340 705 L 490 705 L 490 595 L 560 595" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- DC -> GPIO 2 -->
+            <path d="M 340 735 L 505 735 L 505 620 L 560 620" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- RST -> GPIO 16 -->
+            <path d="M 340 765 L 520 765 L 520 645 L 560 645" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" />
+          </g>
+
+          <!-- ==================== WIRES: CONTROLS ==================== -->
+          <g data-net="controls">
+            <!-- Encoder CLK -> GPIO 32 -->
+            <path d="M 880 505 L 910 505 L 910 670 L 515 670 L 515 725" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Encoder DT -> GPIO 33 -->
+            <path d="M 880 535 L 925 535 L 925 680 L 570 680 L 570 725" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Encoder SW -> GPIO 25 -->
+            <path d="M 880 565 L 940 565 L 940 690 L 625 690 L 625 725" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Pot Wiper -> GPIO 34 -->
+            <path d="M 880 595 L 955 595 L 955 710 L 865 710 L 865 725" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Button -> GPIO 19 -->
+            <path d="M 880 625 L 1140 625 L 1140 725" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round" />
+          </g>
+
+          <!-- ==================== WIRES: TOWER 1 ==================== -->
+          <g data-net="tower1">
+            <!-- GPIO 4 -> GX12-1 DATA -->
+            <path d="M 880 155 L 1240 155" fill="none" stroke="#7c3aed" stroke-width="2.8" />
+            <!-- GPIO 26 -> MOSFET 1 Gate -->
+            <path d="M 880 230 L 980 230" fill="none" stroke="#db2777" stroke-width="2.8" />
+            <!-- MOSFET 1 WHITE- -> GX12-1 Pin 4 -->
+            <path d="M 1190 260 L 1240 260" fill="none" stroke="#db2777" stroke-width="2.8" />
+            <!-- GX12-1 -> Tower 1 Strip -->
+            <path d="M 1380 175 L 1415 175" fill="none" stroke="#d93025" stroke-width="3" />
+            <path d="M 1380 205 L 1415 205" fill="none" stroke="#334155" stroke-width="3" />
+            <path d="M 1380 235 L 1415 235" fill="none" stroke="#7c3aed" stroke-width="2.8" />
+            <path d="M 1380 265 L 1415 265" fill="none" stroke="#db2777" stroke-width="2.8" />
+          </g>
+
+          <!-- ==================== WIRES: TOWER 2 ==================== -->
+          <g data-net="tower2">
+            <!-- GPIO 5 -> GX12-2 DATA -->
+            <path d="M 880 335 L 1240 335" fill="none" stroke="#7c3aed" stroke-width="2.8" />
+            <!-- GPIO 27 -> MOSFET 2 Gate -->
+            <path d="M 880 410 L 980 410" fill="none" stroke="#db2777" stroke-width="2.8" />
+            <!-- MOSFET 2 WHITE- -> GX12-2 Pin 4 -->
+            <path d="M 1190 445 L 1240 445" fill="none" stroke="#db2777" stroke-width="2.8" />
+            <!-- GX12-2 -> Tower 2 Strip -->
+            <path d="M 1380 360 L 1415 360" fill="none" stroke="#d93025" stroke-width="3" />
+            <path d="M 1380 390 L 1415 390" fill="none" stroke="#334155" stroke-width="3" />
+            <path d="M 1380 420 L 1415 420" fill="none" stroke="#7c3aed" stroke-width="2.8" />
+            <path d="M 1380 450 L 1415 450" fill="none" stroke="#db2777" stroke-width="2.8" />
+          </g>
+
+          <!-- ==================== COMPONENT BOXES ==================== -->
+
+          <!-- 12V Barrel Jack -->
+          <g data-net="power">
+            <rect x="30" y="80" width="250" height="100" class="comp-box" />
+            <text x="44" y="103" class="title-txt" font-size="14">12V Barrel Jack</text>
+            <text x="44" y="121" font-size="11" class="muted-txt">5.5 × 2.1 mm (Back Face)</text>
+            <text x="232" y="119" font-size="11" font-weight="700" fill="#d93025">12V+</text>
+            <text x="238" y="154" font-size="11" font-weight="700" fill="#334155">GND</text>
+          </g>
+
+          <!-- Mini-360 Buck Converter -->
+          <g data-net="power">
+            <rect x="30" y="215" width="250" height="150" class="comp-box" />
+            <text x="44" y="238" class="title-txt" font-size="14">Mini-360 (HW-187) Buck</text>
+            <text x="44" y="255" font-size="11" class="muted-txt">12V → 5V (~0.3A ESP32+LCD)</text>
+            <text x="218" y="254" font-size="11" font-weight="700" fill="#d93025">IN+ (12V)</text>
+            <text x="218" y="284" font-size="11" font-weight="700" fill="#334155">IN− (GND)</text>
+            <text x="214" y="319" font-size="11" font-weight="700" fill="#e67e22">OUT+ (5V)</text>
+            <text x="210" y="349" font-size="11" font-weight="700" fill="#334155">OUT− (GND)</text>
+            <rect x="42" y="302" width="152" height="44" rx="4" fill="var(--warn-bg)" stroke="var(--warn-border)" />
+            <text x="50" y="320" font-size="10" font-weight="700" fill="var(--warn-text)">⚠ VERIFY GND CONTINUITY</text>
+            <text x="50" y="335" font-size="9.5" fill="var(--warn-text)">Loose GND fried a board</text>
+          </g>
+
+          <!-- USB-C Panel Socket -->
+          <g data-net="power">
+            <rect x="30" y="395" width="250" height="78" class="comp-box" />
+            <text x="44" y="419" class="title-txt" font-size="14">USB-C Panel Socket</text>
+            <text x="44" y="437" font-size="11" class="muted-txt">Left Wall (Programming)</text>
+            <text x="218" y="439" font-size="11" font-weight="700" fill="#64748b">USB-C →</text>
+          </g>
+
+          <!-- Waveshare 2" IPS LCD -->
+          <g data-net="lcd">
+            <rect x="30" y="510" width="310" height="285" class="comp-box" />
+            <text x="44" y="534" class="title-txt" font-size="14">Waveshare 2" IPS LCD</text>
+            <text x="44" y="550" font-size="11" class="muted-txt">ST7789V • 240×320 • 3.3V SPI</text>
+            <text x="255" y="559" font-size="11" font-weight="700" fill="#ca8a04">VCC (3.3V)</text>
+            <text x="220" y="589" font-size="11" font-weight="700" fill="#ca8a04">BL (3.3V ON)</text>
+            <text x="295" y="619" font-size="11" font-weight="700" fill="#334155">GND</text>
+            <text x="252" y="649" font-size="11" font-weight="700" fill="#2563eb">DIN (MOSI)</text>
+            <text x="252" y="679" font-size="11" font-weight="700" fill="#2563eb">CLK (SCLK)</text>
+            <text x="305" y="709" font-size="11" font-weight="700" fill="#2563eb">CS</text>
+            <text x="305" y="739" font-size="11" font-weight="700" fill="#2563eb">DC</text>
+            <text x="298" y="769" font-size="11" font-weight="700" fill="#2563eb">RST</text>
+          </g>
+
+          <!-- ESP32 DevKit-38 (Center) -->
+          <g>
+            <rect x="560" y="130" width="320" height="530" class="comp-box" />
+            <rect x="615" y="142" width="210" height="36" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+            <text x="720" y="165" text-anchor="middle" class="title-txt" font-size="15">ESP32 DevKit-38</text>
+            <text x="720" y="194" text-anchor="middle" font-size="11" class="muted-txt">Mounted on Perfboard</text>
+
+            <!-- USB-C Port graphic on ESP32 left edge -->
+            <rect x="550" y="422" width="18" height="26" rx="3" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+            <text x="574" y="439" font-size="10" class="muted-txt">USB</text>
+
+            <!-- Left Header Pins -->
+            <text x="572" y="199" font-size="11" font-weight="700" fill="#e67e22">VIN (5V)</text>
+            <text x="572" y="229" font-size="11" font-weight="700" fill="#334155">GND</text>
+            <text x="572" y="499" font-size="11" font-weight="700" fill="#ca8a04">3.3V (out)</text>
+            <text x="572" y="549" font-size="11" font-weight="700" fill="#2563eb">GPIO 23 (MOSI)</text>
+            <text x="572" y="574" font-size="11" font-weight="700" fill="#2563eb">GPIO 18 (SCLK)</text>
+            <text x="572" y="599" font-size="11" font-weight="700" fill="#2563eb">GPIO 15 (CS)</text>
+            <text x="572" y="624" font-size="11" font-weight="700" fill="#2563eb">GPIO 2  (DC)</text>
+            <text x="572" y="649" font-size="11" font-weight="700" fill="#2563eb">GPIO 16 (RST)</text>
+
+            <!-- Right Header Pins -->
+            <text x="870" y="159" text-anchor="end" font-size="11" font-weight="700" fill="#7c3aed">GPIO 4 (T1 RGB)</text>
+            <text x="870" y="234" text-anchor="end" font-size="11" font-weight="700" fill="#db2777">GPIO 26 (T1 W-PWM)</text>
+            <text x="870" y="339" text-anchor="end" font-size="11" font-weight="700" fill="#7c3aed">GPIO 5 (T2 RGB)</text>
+            <text x="870" y="414" text-anchor="end" font-size="11" font-weight="700" fill="#db2777">GPIO 27 (T2 W-PWM)</text>
+            <text x="870" y="509" text-anchor="end" font-size="11" font-weight="700" fill="#0d9488">GPIO 32 (ENC CLK)</text>
+            <text x="870" y="539" text-anchor="end" font-size="11" font-weight="700" fill="#0d9488">GPIO 33 (ENC DT)</text>
+            <text x="870" y="569" text-anchor="end" font-size="11" font-weight="700" fill="#0d9488">GPIO 25 (ENC SW)</text>
+            <text x="870" y="599" text-anchor="end" font-size="11" font-weight="700" fill="#0d9488">GPIO 34 (POT ADC)</text>
+            <text x="870" y="629" text-anchor="end" font-size="11" font-weight="700" fill="#0d9488">GPIO 19 (BTN)</text>
+          </g>
+
+          <!-- Rotary Encoder -->
+          <g data-net="controls">
+            <rect x="470" y="725" width="250" height="150" class="comp-box" />
+            <text x="484" y="750" class="title-txt" font-size="14">Rotary Encoder</text>
+            <text x="484" y="768" font-size="11" class="muted-txt">Brightness + Effect Click</text>
+            <text x="484" y="788" font-size="10.5" class="muted-txt">Internal pull-ups + 50ms debounce</text>
+            <text x="515" y="741" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d9488">CLK</text>
+            <text x="570" y="741" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d9488">DT</text>
+            <text x="625" y="741" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d9488">SW</text>
+            <text x="675" y="866" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">GND</text>
+          </g>
+
+          <!-- Potentiometer -->
+          <g data-net="controls">
+            <rect x="745" y="725" width="245" height="150" class="comp-box" />
+            <text x="759" y="750" class="title-txt" font-size="14">Potentiometer</text>
+            <text x="759" y="768" font-size="11" class="muted-txt">Hue (0–255), 10-sample avg</text>
+            <text x="785" y="741" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ca8a04">3.3V</text>
+            <text x="865" y="741" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d9488">WIPER</text>
+            <text x="945" y="866" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">GND</text>
+            <rect x="759" y="786" width="215" height="40" rx="4" fill="var(--warn-bg)" stroke="var(--warn-border)" />
+            <text x="767" y="803" font-size="10" font-weight="700" fill="var(--warn-text)">⚠ 3.3V MAX — NEVER 5V</text>
+            <text x="767" y="818" font-size="9.5" fill="var(--warn-text)">GPIO 34 is input-only</text>
+          </g>
+
+          <!-- Off Button -->
+          <g data-net="controls">
+            <rect x="1015" y="725" width="255" height="150" class="comp-box" />
+            <text x="1029" y="750" class="title-txt" font-size="14">Off Button</text>
+            <text x="1029" y="768" font-size="11" class="muted-txt">Latching (hold = lights off)</text>
+            <text x="1055" y="741" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ca8a04">3.3V</text>
+            <text x="1140" y="741" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d9488">GPIO 19</text>
+            <!-- 10k pull-down symbol -->
+            <rect x="1195" y="785" width="40" height="58" rx="4" fill="var(--surface-alt)" stroke="#334155" stroke-width="1.5" />
+            <text x="1215" y="810" text-anchor="middle" font-size="10.5" font-weight="700">10kΩ</text>
+            <text x="1215" y="825" text-anchor="middle" font-size="9.5" class="muted-txt">pull-dn</text>
+            <line x1="1140" y1="748" x2="1215" y2="785" stroke="#0d9488" stroke-width="1.8" />
+            <line x1="1215" y1="843" x2="1215" y2="875" stroke="#334155" stroke-width="2.5" />
+            <rect x="1029" y="786" width="150" height="36" rx="4" fill="var(--info-bg)" stroke="var(--info-border)" />
+            <text x="1037" y="808" font-size="10" font-weight="700" fill="var(--info-text)">Moved from GPIO 18</text>
+          </g>
+
+          <!-- MOSFET Driver 1 -->
+          <g data-net="tower1">
+            <rect x="980" y="170" width="210" height="135" class="comp-box" />
+            <text x="994" y="195" class="title-txt" font-size="14">MOSFET Driver 1</text>
+            <text x="994" y="212" font-size="10.5" class="muted-txt">5kHz, 8-bit LEDC PWM</text>
+            <text x="1035" y="184" text-anchor="middle" font-size="10" font-weight="700" fill="#d93025">12V</text>
+            <text x="990" y="234" font-size="11" font-weight="700" fill="#db2777">GATE (PWM)</text>
+            <text x="1180" y="264" text-anchor="end" font-size="11" font-weight="700" fill="#db2777">WHITE− →</text>
+            <text x="1110" y="297" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">GND</text>
+          </g>
+
+          <!-- GX12-4 Connector Tower 1 -->
+          <g data-net="tower1">
+            <rect x="1240" y="140" width="140" height="170" class="comp-box" />
+            <text x="1310" y="162" text-anchor="middle" class="title-txt" font-size="13">GX12-4 (T1)</text>
+            <text x="1252" y="182" font-size="11" font-weight="700" fill="#d93025">1: 12V+</text>
+            <text x="1252" y="210" font-size="11" font-weight="700" fill="#334155">2: GND</text>
+            <text x="1252" y="238" font-size="11" font-weight="700" fill="#7c3aed">3: DATA</text>
+            <text x="1252" y="266" font-size="11" font-weight="700" fill="#db2777">4: WHITE−</text>
+          </g>
+
+          <!-- Tower 1 Strip -->
+          <g data-net="tower1">
+            <rect x="1415" y="140" width="125" height="170" class="comp-box" />
+            <text x="1477" y="165" text-anchor="middle" class="title-txt" font-size="14">Tower 1</text>
+            <text x="1477" y="186" text-anchor="middle" font-size="11" class="muted-txt">13× SK6812</text>
+            <text x="1477" y="203" text-anchor="middle" font-size="11" class="muted-txt">12V RGB +</text>
+            <text x="1477" y="220" text-anchor="middle" font-size="11" class="muted-txt">Analog White</text>
+            <text x="1477" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">Color: RGB</text>
+          </g>
+
+          <!-- MOSFET Driver 2 -->
+          <g data-net="tower2">
+            <rect x="980" y="355" width="210" height="135" class="comp-box" />
+            <text x="994" y="380" class="title-txt" font-size="14">MOSFET Driver 2</text>
+            <text x="994" y="397" font-size="10.5" class="muted-txt">5kHz, 8-bit LEDC PWM</text>
+            <text x="1180" y="368" text-anchor="end" font-size="10" font-weight="700" fill="#d93025">12V</text>
+            <text x="990" y="414" font-size="11" font-weight="700" fill="#db2777">GATE (PWM)</text>
+            <text x="1180" y="449" text-anchor="end" font-size="11" font-weight="700" fill="#db2777">WHITE− →</text>
+            <text x="1110" y="482" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">GND</text>
+          </g>
+
+          <!-- GX12-4 Connector Tower 2 -->
+          <g data-net="tower2">
+            <rect x="1240" y="325" width="140" height="170" class="comp-box" />
+            <text x="1310" y="347" text-anchor="middle" class="title-txt" font-size="13">GX12-4 (T2)</text>
+            <text x="1252" y="367" font-size="11" font-weight="700" fill="#d93025">1: 12V+</text>
+            <text x="1252" y="395" font-size="11" font-weight="700" fill="#334155">2: GND</text>
+            <text x="1252" y="423" font-size="11" font-weight="700" fill="#7c3aed">3: DATA</text>
+            <text x="1252" y="451" font-size="11" font-weight="700" fill="#db2777">4: WHITE−</text>
+          </g>
+
+          <!-- Tower 2 Strip -->
+          <g data-net="tower2">
+            <rect x="1415" y="325" width="125" height="170" class="comp-box" />
+            <text x="1477" y="350" text-anchor="middle" class="title-txt" font-size="14">Tower 2</text>
+            <text x="1477" y="371" text-anchor="middle" font-size="11" class="muted-txt">13× SK6812</text>
+            <text x="1477" y="388" text-anchor="middle" font-size="11" class="muted-txt">12V RGB +</text>
+            <text x="1477" y="405" text-anchor="middle" font-size="11" class="muted-txt">Analog White</text>
+            <text x="1477" y="437" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">Color: RGB</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Safety & Architecture Callouts -->
+    <section class="callouts">
+      <div class="callout warn">
+        <h3>Common GND Continuity</h3>
+        <p>Verify GND continuity between the 12V barrel jack, Mini-360 buck converter, ESP32, and MOSFETs before powering up. A loose GND between the buck and ESP32 previously overheated and destroyed a board.</p>
+      </div>
+      <div class="callout warn">
+        <h3>3.3V Max on ADC / Potentiometer</h3>
+        <p>ESP32 analog pins max out at <strong>3.3V</strong>. Never wire the potentiometer to 5V. <code>GPIO 34</code> is input-only and reads 0–4095 (10-sample average → 0–255 hue).</p>
+      </div>
+      <div class="callout caution">
+        <h3>Button Pin &amp; Pull-Down</h3>
+        <p>The off button was moved from <code>GPIO 18</code> (taken by LCD <code>SCLK</code>) to <code>GPIO 19</code> with an external <strong>10kΩ pull-down</strong> to GND. Hold = lights off.</p>
+      </div>
+      <div class="callout info">
+        <h3>White Channel &amp; Color Order</h3>
+        <p>MOSFETs (<code>GPIO 26/27</code>, 5kHz 8-bit LEDC) are driven only in <code>fx_white()</code> and cleared on effect change. If reds/greens swap, change <code>LED_COLOR_ORDER</code> to <code>GRB</code> in <code>led_controller.h</code>.</p>
+      </div>
+    </section>
+
+    <!-- Wire-by-Wire Reference Table -->
+    <section class="table-card">
+      <h2>Wire-by-Wire Connection Reference</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Subsystem</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Rail / Signal</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge" style="background:#d93025">Power</span></td>
+            <td>12V Barrel Jack (5.5×2.1)</td>
+            <td>Mini-360 IN+, GX12-1/2 Pin 1, MOSFET 1/2 12V</td>
+            <td><code>12V+</code></td>
+            <td>Main 12V supply rail</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#e67e22">Power</span></td>
+            <td>Mini-360 (HW-187) OUT+</td>
+            <td>ESP32 <code>VIN</code></td>
+            <td><code>5V</code></td>
+            <td>~0.3A for ESP32 + LCD only</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#334155">Power</span></td>
+            <td>12V Jack GND, Mini-360 IN−/OUT−</td>
+            <td>ESP32 <code>GND</code>, LCD, Controls, MOSFETs, GX12</td>
+            <td><code>GND</code></td>
+            <td>Verify continuity before power-on</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#ca8a04">Power</span></td>
+            <td>ESP32 <code>3.3V</code></td>
+            <td>LCD <code>VCC</code> &amp; <code>BL</code>, Pot Leg 1, Button Pin 1</td>
+            <td><code>3.3V</code></td>
+            <td>On-board regulator output</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#2563eb">LCD</span></td>
+            <td>ESP32 <code>GPIO 23</code></td>
+            <td>Waveshare LCD <code>DIN (MOSI)</code></td>
+            <td>SPI MOSI</td>
+            <td>Set in TFT_eSPI <code>User_Setup.h</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#2563eb">LCD</span></td>
+            <td>ESP32 <code>GPIO 18</code></td>
+            <td>Waveshare LCD <code>CLK (SCLK)</code></td>
+            <td>SPI SCLK</td>
+            <td>Set in TFT_eSPI <code>User_Setup.h</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#2563eb">LCD</span></td>
+            <td>ESP32 <code>GPIO 15</code></td>
+            <td>Waveshare LCD <code>CS</code></td>
+            <td>SPI CS</td>
+            <td>Chip Select</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#2563eb">LCD</span></td>
+            <td>ESP32 <code>GPIO 2</code></td>
+            <td>Waveshare LCD <code>DC</code></td>
+            <td>Data/Cmd</td>
+            <td>SPI DC</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#2563eb">LCD</span></td>
+            <td>ESP32 <code>GPIO 16</code></td>
+            <td>Waveshare LCD <code>RST</code></td>
+            <td>Reset</td>
+            <td>Display reset</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#0d9488">Controls</span></td>
+            <td>ESP32 <code>GPIO 19</code></td>
+            <td>Off Button Pin 2 (+ 10kΩ to GND)</td>
+            <td>Digital In</td>
+            <td>Moved from GPIO 18; hold = off</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#0d9488">Controls</span></td>
+            <td>ESP32 <code>GPIO 32 / 33</code></td>
+            <td>Rotary Encoder <code>CLK / DT</code></td>
+            <td>Half-Quad</td>
+            <td>Internal weak pull-ups enabled</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#0d9488">Controls</span></td>
+            <td>ESP32 <code>GPIO 25</code></td>
+            <td>Rotary Encoder <code>SW</code></td>
+            <td><code>INPUT_PULLUP</code></td>
+            <td>50ms debounce in <code>controls.cpp</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#0d9488">Controls</span></td>
+            <td>ESP32 <code>GPIO 34</code></td>
+            <td>Potentiometer Wiper</td>
+            <td>ADC (3.3V max)</td>
+            <td>Input-only; 10-sample average</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#7c3aed">Tower 1</span></td>
+            <td>ESP32 <code>GPIO 4</code></td>
+            <td>GX12-4 (T1) Pin 3 <code>DATA</code></td>
+            <td>SK6812 Data</td>
+            <td>13 RGB LEDs</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#db2777">Tower 1</span></td>
+            <td>ESP32 <code>GPIO 26</code> → MOSFET 1 Gate</td>
+            <td>GX12-4 (T1) Pin 4 <code>WHITE−</code></td>
+            <td>LEDC PWM</td>
+            <td>5kHz, 8-bit white channel</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#7c3aed">Tower 2</span></td>
+            <td>ESP32 <code>GPIO 5</code></td>
+            <td>GX12-4 (T2) Pin 3 <code>DATA</code></td>
+            <td>SK6812 Data</td>
+            <td>13 RGB LEDs</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#db2777">Tower 2</span></td>
+            <td>ESP32 <code>GPIO 27</code> → MOSFET 2 Gate</td>
+            <td>GX12-4 (T2) Pin 4 <code>WHITE−</code></td>
+            <td>LEDC PWM</td>
+            <td>5kHz, 8-bit white channel</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const filterButtons = document.querySelectorAll('#filter-group button');
+      const netElements = document.querySelectorAll('svg [data-net]');
+      let activeFilter = 'all';
+
+      function applyFilter(net) {
+        activeFilter = net;
+        filterButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.filter === net);
+        });
+        netElements.forEach((el) => {
+          if (net === 'all' || el.dataset.net === net) {
+            el.classList.remove('dimmed');
+          } else {
+            el.classList.add('dimmed');
+          }
+        });
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+      });
+
+      netElements.forEach((el) => {
+        el.addEventListener('click', () => {
+          const clickedNet = el.dataset.net;
+          applyFilter(activeFilter === clickedNet ? 'all' : clickedNet);
+        });
+      });
+
+      // Zoom controls
+      const svgWrap = document.getElementById('svg-wrap');
+      const zoomReset = document.getElementById('zoom-reset');
+      let zoom = 1;
+      function setZoom(z) {
+        zoom = Math.min(2.2, Math.max(0.6, Math.round(z * 10) / 10));
+        svgWrap.style.transform = `scale(${zoom})`;
+        svgWrap.style.width = `${100 / zoom}%`;
+        zoomReset.textContent = `${Math.round(zoom * 100)}%`;
+      }
+      document.getElementById('zoom-in').addEventListener('click', () => setZoom(zoom + 0.1));
+      document.getElementById('zoom-out').addEventListener('click', () => setZoom(zoom - 0.1));
+      zoomReset.addEventListener('click', () => setZoom(1));
+
+      // Theme toggle
+      const themeBtn = document.getElementById('theme-toggle');
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          themeBtn.textContent = 'Dark Mode';
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeBtn.textContent = 'Light Mode';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 #include <Preferences.h>
 
 // ── Pin definitions ────────────────────────────────────────────────────────
-#define BUTTON_PIN  18
+#define BUTTON_PIN  19
 #define CLK_PIN     32
 #define DT_PIN      33
 #define SW_PIN      25
@@ -27,4 +27,5 @@ uint8_t controls_get_hue();
 
 // ── Persist last effect to flash ──────────────────────────────────────────
 void controls_save_effect(int effect);
-int  controls_load_effect();          // returns 0 if nothing saved yet
+int  controls_load_effect();
+long controls_encoder_raw();          // returns 0 if nothing saved yet
