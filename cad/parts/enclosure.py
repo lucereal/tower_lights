@@ -3,7 +3,7 @@
     .venv/Scripts/python.exe parts/enclosure.py
 
 Trapezoidal console with a vertical front skirt, sloped front face, gentle tapered back,
-blended top ridges, and continuous rounded outer edges. A separate flat recessed faceplate
+large soft radii on every ridge, bend and corner. A separate flat recessed faceplate
 (`enclosure_faceplate`, intended for matte charcoal finish matching the floating base and
 knobs) drops into the front opening and screws into a reinforced inner flange from behind.
 Boards slide into 3-wall cradles on the bottom plate above a recessed steel ballast pocket
@@ -17,7 +17,7 @@ from build123d import *
 OUT = Path(__file__).resolve().parent.parent / "out"
 
 # ── Parameters (mm) ────────────────────────────────────────────────────────
-W, D, H      = 144, 110, 74     # outer: width (X), floor depth (Y), shell height
+W, D, H      = 156, 110, 74     # outer: width (X), floor depth (Y), shell height
 FRONT_SKIRT  = 11               # vertical front base skirt height
 FRONT_LEAN   = 36               # front face lean from vertical, deg
 BACK_LEAN    = 8                # back face taper from vertical, deg
@@ -25,11 +25,13 @@ WALL         = 3                # wall thickness, measured normal to the face
 TOP_T        = 3
 PLATE_T      = 3                # bottom plate upper registration floor
 CLEAR        = 0.4              # fit clearance around boards
-OUTER_YZ_R, OUTER_SIDE_R = 9.0, 8.5  # continuous rounded outer profile + side corners
+KNUCKLE_R                = 28.0      # front bend between skirt and slope (max ~30 before it reaches the faceplate pocket)
+RIDGE_R                  = 16.0      # front and back top ridges
+OUTER_SIDE_R             = 14.5      # side corners, all the way round; needs W/2 - R >= faceplate pocket half width (63)
+CROWN_CUT                = 1.8       # rounds are cut off this far below their crest, so the roof-down print
+                                     # starts ~27 deg off the bed instead of tangent to it
 BOTTOM_FILLET            = 3.0       # rolled underside rim fillet on shell bottom
-TOP_CHAMF_F, TOP_CHAMF_B = 1.2, 4.2  # 45 deg bed lead-in horizontal setback (front, back)
-TOP_LOWER_R              = 9.0       # tangential lower blend radius on top ridges (overhang-safe)
-INNER_YZ_R, INNER_SIDE_R = 6.0, 5.5  # matching concentric rounded inner cavity
+INNER_SIDE_R             = OUTER_SIDE_R - WALL  # inner cavity rounds are concentric with the outer ones
 VENT_COUNT, VENT_PITCH   = 16, 6.2   # Braun-style pill vent slots on top roof
 VENT_W, VENT_L, VENT_Y   = 2.2, 16.0, 18.5
 VENT_LEDGE_DROP          = 2.0       # air plenum beneath vent slots to mesh/louver shelf
@@ -41,7 +43,7 @@ PLINTH_NECK_INSET        = 1.0       # shadow-reveal neck inward step
 FOOT_D, FOOT_DEPTH       = 10.0, 1.5 # corner rubber feet hiding M3 screws
 
 BOSS_H, BOSS_PILOT_D, PLATE_SCREW_D = 12, 2.5, 3.4   # M3 self-tap into bosses
-BOSS_XY = (60.5, 43.5)                                # shifted inward so feet stay inside plinth walls
+BOSS_XY = (65.0, 43.5)                                # shifted inward so feet stay inside plinth walls
 
 # Bottom convection intake vents (under perfboard & MOSFETs, aligned with top exhaust)
 INTAKE_W, INTAKE_L, INTAKE_Y = 2.4, 20.0, 14.0
@@ -82,7 +84,7 @@ USB_PAD          = (26.0, 12.0, 4.0)  # inside alignment frame/pad w x h x thick
 
 # Separate recessed front faceplate (drops into shell opening, screws from behind into 4 M2 pilots)
 FP_W, FP_H     = 124.0, 56.0
-FP_R, FP_T     = 6.0, 3.0
+FP_R, FP_T     = 9.0, 3.0
 FP_RECESS      = 1.0               # recess depth below shell outer front face
 FP_CLEAR       = 0.25              # drop-in clearance per side
 FP_FLANGE      = 4.0               # inner mounting flange width inside shell
@@ -127,7 +129,7 @@ FRONT_HOLES = [
 # Recessed dead-horizontal rear port bay ("cable garage"): connectors exit horizontally (+Y)
 REAR_BAY_W, REAR_BAY_H = 104.0, 18.0  # flat vertical bay opening width x height
 REAR_BAY_Y, REAR_BAY_Z = 41.0, 52.0   # recessed backplate outer Y, port center Z
-REAR_BAY_R             = 4.0          # rounded bay corner radius
+REAR_BAY_R             = 6.0          # rounded bay corner radius
 # Back bay: (name, hole d, body radius, body depth, x, z)
 BACK_HOLES = [
     ("power",   12, 7, 20, -40, REAR_BAY_Z),   # 12 V in, 5.5x2.1 panel jack, 11.5 thread + clearance
@@ -164,30 +166,22 @@ def side_wedge(sx, reach, z, y0, y1):
 
 # Outer & inner rounded trapezoidal console (skirt extends down to z=0 around the inset plinth)
 z_top = PLATE_T + H
-y_tf = -D / 2 + (H - FRONT_SKIRT) * tan(a)
-y_tb = D / 2 - z_top * tan(b)
-dz_tf = TOP_CHAMF_F / (1 - tan(a))
-dz_tb = TOP_CHAMF_B / (1 - tan(b))
+z_crest = z_top + CROWN_CUT      # virtual roof the ridge rounds are tangent to; trimmed flat at z_top below
 outer_yz = Polygon(
     (-D / 2, 0),
     (-D / 2, PLATE_T + FRONT_SKIRT),
-    (y_tf + TOP_CHAMF_F - dz_tf, z_top - dz_tf),
-    (y_tf + TOP_CHAMF_F, z_top),
-    (y_tb - TOP_CHAMF_B, z_top),
-    (y_tb - TOP_CHAMF_B + dz_tb, z_top - dz_tb),
+    (-D / 2 + (z_crest - PLATE_T - FRONT_SKIRT) * tan(a), z_crest),
+    (D / 2 - z_crest * tan(b), z_crest),
     (D / 2, 0),
     align=None,
 )
 outer_face = make_face(Plane.YZ * outer_yz)
-# Blend the 45 deg top bed lead-ins tangentially into the front/back walls (keeps 45 deg bed edge curl-free)
-outer_face = fillet(
-    [v for v in outer_face.vertices() if abs(v.Z - (z_top - dz_tf)) < 0.1 or abs(v.Z - (z_top - dz_tb)) < 0.1],
-    radius=TOP_LOWER_R,
-)
-outer_face = fillet([v for v in outer_face.vertices() if v.Y < 0 and 1.0 < v.Z < PLATE_T + FRONT_SKIRT + 1.0], radius=OUTER_YZ_R)
+outer_face = fillet([v for v in outer_face.vertices() if v.Z > z_crest - 0.1], radius=RIDGE_R)
+outer_face = fillet([v for v in outer_face.vertices() if abs(v.Z - PLATE_T - FRONT_SKIRT) < 0.1], radius=KNUCKLE_R)
 outer = extrude(outer_face, amount=W / 2, both=True)
 outer_side = [e for e in outer.edges() if abs(abs(e.center().X) - W / 2) < 0.1 and e.bounding_box().max.Z > 0.5]
 outer = fillet(outer_side, radius=OUTER_SIDE_R)
+outer -= Pos(0, 0, z_top) * Box(2 * W, 2 * D, 20, align=(Align.CENTER, Align.CENTER, Align.MIN))
 outer = fillet([e for e in outer.edges() if e.bounding_box().max.Z < 0.1], radius=BOTTOM_FILLET)
 
 z_itop = PLATE_T + H - TOP_T
@@ -207,7 +201,8 @@ inner_yz = Polygon(
     align=None,
 )
 inner_face = make_face(Plane.YZ * inner_yz)
-inner_face = fillet([v for v in inner_face.vertices() if v.Z > PLATE_T + 0.5], radius=INNER_YZ_R)
+inner_face = fillet([v for v in inner_face.vertices() if v.Z > z_itop - 0.1], radius=RIDGE_R - WALL)
+inner_face = fillet([v for v in inner_face.vertices() if abs(v.Z - z_iknuckle) < 0.1], radius=KNUCKLE_R - WALL)
 inner = extrude(inner_face, amount=W / 2 - WALL, both=True)
 inner_side = [e for e in inner.edges() if abs(abs(e.center().X) - (W / 2 - WALL)) < 0.1 and e.bounding_box().max.Z > INNER_LIP_Z + 0.2]
 inner = fillet(inner_side, radius=INNER_SIDE_R)
