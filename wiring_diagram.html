@@ -380,12 +380,9 @@
             <path d="M 365 495 L 365 585 L 340 585" fill="none" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round" />
             <path d="M 365 555 L 340 555" fill="none" stroke="#ca8a04" stroke-width="2.5" />
             <circle cx="365" cy="555" r="4" fill="#ca8a04" />
-            <!-- 3.3V down to Controls (Pot Leg 1 & Button Pin 1) -->
-            <path d="M 520 495 L 520 695 L 1055 695" fill="none" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round" />
+            <!-- 3.3V down to Controls (Pot Leg 1 only; button uses internal pull-up) -->
+            <path d="M 520 495 L 520 695 L 785 695 L 785 725" fill="none" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round" />
             <circle cx="520" cy="495" r="4" fill="#ca8a04" />
-            <path d="M 785 695 L 785 725" fill="none" stroke="#ca8a04" stroke-width="2.5" />
-            <circle cx="785" cy="695" r="4" fill="#ca8a04" />
-            <path d="M 1055 695 L 1055 725" fill="none" stroke="#ca8a04" stroke-width="2.5" />
             <text x="415" y="487" font-size="11" font-weight="700" fill="#ca8a04">3.3V RAIL</text>
 
             <!-- Common GND Bus along y=918 -->
@@ -406,9 +403,9 @@
             <!-- Pot GND -->
             <path d="M 945 875 L 945 918" fill="none" stroke="#334155" stroke-width="3" />
             <circle cx="945" cy="918" r="4.5" fill="#334155" />
-            <!-- Button 10k pull-down GND -->
-            <path d="M 1215 875 L 1215 918" fill="none" stroke="#334155" stroke-width="3" />
-            <circle cx="1215" cy="918" r="4.5" fill="#334155" />
+            <!-- Button pin 2 -> GND -->
+            <path d="M 1240 875 L 1240 918" fill="none" stroke="#334155" stroke-width="3" />
+            <circle cx="1240" cy="918" r="4.5" fill="#334155" />
             <!-- MOSFET 1 & 2 GND + GX12-1 & 2 GND -->
             <path d="M 1110 305 L 1110 330 L 1210 330 L 1210 918" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" />
             <path d="M 1110 490 L 1110 515 L 1210 515" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" />
@@ -449,7 +446,7 @@
             <!-- Pot Wiper -> GPIO 34 -->
             <path d="M 880 595 L 955 595 L 955 710 L 865 710 L 865 725" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round" />
             <!-- Button -> GPIO 19 -->
-            <path d="M 880 625 L 1140 625 L 1140 725" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M 880 625 L 1185 625 L 1185 725" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round" />
           </g>
 
           <!-- ==================== WIRES: TOWER 1 ==================== -->
@@ -588,21 +585,25 @@
             <text x="767" y="818" font-size="9.5" fill="var(--warn-text)">GPIO 34 is input-only</text>
           </g>
 
-          <!-- Off Button -->
+          <!-- On/Off Button (plain momentary, normally open) -->
           <g data-net="controls">
             <rect x="1015" y="725" width="255" height="150" class="comp-box" />
-            <text x="1029" y="750" class="title-txt" font-size="14">Off Button</text>
-            <text x="1029" y="768" font-size="11" class="muted-txt">Latching (hold = lights off)</text>
-            <text x="1055" y="741" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ca8a04">3.3V</text>
-            <text x="1140" y="741" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d9488">GPIO 19</text>
-            <!-- 10k pull-down symbol -->
-            <rect x="1195" y="785" width="40" height="58" rx="4" fill="var(--surface-alt)" stroke="#334155" stroke-width="1.5" />
-            <text x="1215" y="810" text-anchor="middle" font-size="10.5" font-weight="700">10kΩ</text>
-            <text x="1215" y="825" text-anchor="middle" font-size="9.5" class="muted-txt">pull-dn</text>
-            <line x1="1140" y1="748" x2="1215" y2="785" stroke="#0d9488" stroke-width="1.8" />
-            <line x1="1215" y1="843" x2="1215" y2="875" stroke="#334155" stroke-width="2.5" />
-            <rect x="1029" y="786" width="150" height="36" rx="4" fill="var(--info-bg)" stroke="var(--info-border)" />
-            <text x="1037" y="808" font-size="10" font-weight="700" fill="var(--info-text)">Moved from GPIO 18</text>
+            <text x="1029" y="750" class="title-txt" font-size="14">On/Off Button</text>
+            <text x="1029" y="768" font-size="11" class="muted-txt">Momentary N.O.</text>
+            <text x="1185" y="741" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d9488">GPIO 19</text>
+            <text x="1240" y="866" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">GND</text>
+            <!-- Push-button symbol: GPIO 19 -> contact ... contact -> GND -->
+            <line x1="1185" y1="748" x2="1185" y2="812" stroke="#0d9488" stroke-width="1.8" />
+            <circle cx="1185" cy="816" r="4" fill="var(--surface-alt)" stroke="#334155" stroke-width="1.8" />
+            <circle cx="1240" cy="816" r="4" fill="var(--surface-alt)" stroke="#334155" stroke-width="1.8" />
+            <line x1="1177" y1="800" x2="1248" y2="800" stroke="#334155" stroke-width="2.2" />
+            <line x1="1212" y1="800" x2="1212" y2="786" stroke="#334155" stroke-width="2.2" />
+            <line x1="1202" y1="786" x2="1222" y2="786" stroke="#334155" stroke-width="2.2" />
+            <line x1="1240" y1="820" x2="1240" y2="852" stroke="#334155" stroke-width="2.2" />
+            <rect x="1029" y="786" width="128" height="56" rx="4" fill="var(--info-bg)" stroke="var(--info-border)" />
+            <text x="1036" y="803" font-size="9.5" font-weight="700" fill="var(--info-text)">Press = toggle on/off</text>
+            <text x="1036" y="818" font-size="9.5" fill="var(--info-text)">Internal pull-up</text>
+            <text x="1036" y="833" font-size="9.5" fill="var(--info-text)">No resistor, no 3.3V</text>
           </g>
 
           <!-- MOSFET Driver 1 -->
@@ -681,8 +682,8 @@
         <p>ESP32 analog pins max out at <strong>3.3V</strong>. Never wire the potentiometer to 5V. <code>GPIO 34</code> is input-only and reads 0–4095 (10-sample average → 0–255 hue).</p>
       </div>
       <div class="callout caution">
-        <h3>Button Pin &amp; Pull-Down</h3>
-        <p>The off button was moved from <code>GPIO 18</code> (taken by LCD <code>SCLK</code>) to <code>GPIO 19</code> with an external <strong>10kΩ pull-down</strong> to GND. Hold = lights off.</p>
+        <h3>On/Off Button (Momentary)</h3>
+        <p>Plain normally-open momentary button between <code>GPIO 19</code> and <code>GND</code>. No external resistor and no 3.3V wire: the pin uses <code>INPUT_PULLUP</code>, so it reads LOW while pressed. Each press toggles the lights on/off. (Moved from <code>GPIO 18</code>, which is LCD <code>SCLK</code>.)</p>
       </div>
       <div class="callout info">
         <h3>White Channel &amp; Color Order</h3>
@@ -728,7 +729,7 @@
           <tr>
             <td><span class="badge" style="background:#ca8a04">Power</span></td>
             <td>ESP32 <code>3.3V</code></td>
-            <td>LCD <code>VCC</code> &amp; <code>BL</code>, Pot Leg 1, Button Pin 1</td>
+            <td>LCD <code>VCC</code> &amp; <code>BL</code>, Pot Leg 1</td>
             <td><code>3.3V</code></td>
             <td>On-board regulator output</td>
           </tr>
@@ -770,9 +771,9 @@
           <tr>
             <td><span class="badge" style="background:#0d9488">Controls</span></td>
             <td>ESP32 <code>GPIO 19</code></td>
-            <td>Off Button Pin 2 (+ 10kΩ to GND)</td>
+            <td>On/Off Button pin 1 (pin 2 → <code>GND</code>)</td>
             <td>Digital In</td>
-            <td>Moved from GPIO 18; hold = off</td>
+            <td><code>INPUT_PULLUP</code>, no resistor; press toggles</td>
           </tr>
           <tr>
             <td><span class="badge" style="background:#0d9488">Controls</span></td>

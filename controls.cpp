@@ -4,12 +4,15 @@ static ESP32Encoder  encoder;
 static long          lastEncoderVal = 0;
 static bool          lastSW         = HIGH;
 static unsigned long lastClickTime  = 0;
+static bool          lastBtn        = HIGH;
+static unsigned long lastBtnTime    = 0;
+static bool          lightsOff      = false;
 static Preferences   prefs;
 #define DEBOUNCE_MS 50
 
 void controls_setup(int initialBrightness) {
-  // Button
-  pinMode(BUTTON_PIN, INPUT);
+  // On/off button: plain momentary, wired GPIO -> button -> GND (no external resistor)
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
 
   // Encoder click
   pinMode(SW_PIN, INPUT_PULLUP);
@@ -21,8 +24,15 @@ void controls_setup(int initialBrightness) {
   lastEncoderVal = initialBrightness / 5;
 }
 
+// Each press (HIGH -> LOW edge, debounced) toggles lights on/off
 bool controls_is_off() {
-  return digitalRead(BUTTON_PIN) == LOW;
+  bool currentBtn = digitalRead(BUTTON_PIN);
+  if (currentBtn != lastBtn && millis() - lastBtnTime > DEBOUNCE_MS) {
+    lastBtnTime = millis();
+    lastBtn = currentBtn;
+    if (currentBtn == LOW) lightsOff = !lightsOff;
+  }
+  return lightsOff;
 }
 
 long controls_encoder_raw() {

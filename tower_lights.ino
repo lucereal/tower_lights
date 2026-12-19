@@ -35,7 +35,7 @@ void loop() {
     Serial.print(" pot_raw=");       Serial.println(analogRead(POT_PIN));
   }
 
-  // --- Button: hold to turn off ---
+  // --- Button: press toggles lights on/off ---
   if (controls_is_off()) {
     Serial.println("[WARN] controls_is_off() returned true — skipping loop body");
     led_clear();

@@ -21,7 +21,7 @@ Pins defined in `controls.h`
 
 | Component | ESP32 GPIO | Notes |
 |-----------|-----------|-------|
-| Button | **19** | ⚠️ moved from 18 — GPIO 18 is taken by LCD CLK |
+| On/off button | **19** | Plain momentary (N.O.): GPIO 19 → button → GND. `INPUT_PULLUP`, no resistor, no 3.3V. Press toggles. ⚠️ moved from 18 — GPIO 18 is taken by LCD CLK |
 | Encoder CLK | 32 | |
 | Encoder DT | 33 | |
 | Encoder SW (click) | 25 | |

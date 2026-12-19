@@ -13,7 +13,7 @@
 // ── Setup ──────────────────────────────────────────────────────────────────
 void controls_setup(int initialBrightness);
 
-// ── Button: returns true if lights should be off ───────────────────────────
+// ── Button: momentary, press toggles; returns true if lights should be off ─
 bool controls_is_off();
 
 // ── Encoder rotate: returns new brightness if changed, -1 if unchanged ─────
