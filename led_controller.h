@@ -1,4 +1,4 @@
-#pragma once
+
 #include <FastLED.h>
 
 // ── Hardware pins ──────────────────────────────────────────────────────────

@@ -2,7 +2,7 @@
 
 ## LCD Screen (ST7789V via TFT_eSPI)
 
-Pins defined in `Documents/Arduino/libraries/TFT_eSPI/User_Setup.h`
+Pins defined in `build_opt.h` in this sketch folder. It overrides the shared TFT_eSPI `User_Setup.h`, so do not edit that file for this project. Do not add comments to `build_opt.h`: it holds compiler flags.
 
 | LCD Pin | ESP32 GPIO | Notes |
 |---------|-----------|-------|
